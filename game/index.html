@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23b3402a'/%3E%3Ctext x='16' y='23' font-size='18' font-family='Georgia,serif' font-weight='bold' fill='%23f7f1de' text-anchor='middle'%3EE%3C/text%3E%3C/svg%3E">
+<title>Echo Chain — a word game</title>
+<style>
+  :root {
+    --paper: #f7f1de;
+    --ink: #26221a;
+    --ink-soft: #6b6353;
+    --accent: #b3402a;
+    --accent-soft: #f3ddd4;
+    --good: #2e7d46;
+    --good-soft: #dcefe2;
+    --gold: #b98a1d;
+    --card: #fffdf6;
+    --line: #d8cdb2;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--paper); color: var(--ink); }
+  body { font-family: Georgia, 'Times New Roman', serif; }
+  #app { max-width: 880px; margin: 0 auto; padding: 18px 22px 40px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 3px double var(--ink); padding-bottom: 10px; }
+  header .brand { font-size: 30px; font-weight: bold; letter-spacing: 2px; }
+  header .brand em { color: var(--accent); font-style: normal; }
+  header .best { font-size: 15px; color: var(--ink-soft); }
+  h1 { font-size: 52px; line-height: 1.05; margin: 26px 0 6px; text-align: center; letter-spacing: 3px; }
+  h1 em { color: var(--accent); font-style: normal; }
+  .tagline { text-align: center; font-size: 19px; font-style: italic; color: var(--ink-soft); margin: 0 0 22px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 22px; }
+  .rules h2 { margin: 0 0 10px; font-size: 20px; letter-spacing: 1px; }
+  .rules ol { margin: 0; padding-left: 22px; font-size: 17px; line-height: 1.65; }
+  .rules li { margin-bottom: 6px; }
+  .rules .echo { color: var(--accent); font-weight: bold; }
+  .rules code { background: var(--accent-soft); padding: 1px 7px; border-radius: 5px; font-family: Georgia, serif; font-weight: bold; }
+  .cta { text-align: center; margin: 22px 0 6px; }
+  .btn { font-family: Georgia, serif; font-size: 20px; padding: 12px 34px; border-radius: 8px; border: 2px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; letter-spacing: 1px; }
+  .btn:hover { background: var(--accent); border-color: var(--accent); }
+  .btn.ghost { background: transparent; color: var(--ink); }
+  .btn.ghost:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .btn:disabled { opacity: 0.4; cursor: default; }
+  .fine { text-align: center; color: var(--ink-soft); font-size: 14px; margin: 10px 0 0; }
+  .topbar { display: flex; gap: 14px; align-items: stretch; margin: 16px 0; }
+  .stat { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; text-align: center; }
+  .stat .label { font-size: 12px; letter-spacing: 2px; color: var(--ink-soft); text-transform: uppercase; }
+  .stat .value { font-size: 26px; font-weight: bold; line-height: 1.2; }
+  .stat .value small { font-size: 15px; color: var(--ink-soft); }
+  .strikes .value { letter-spacing: 6px; color: var(--accent); }
+  .timerwrap { margin: 0 0 16px; }
+  .timerbar { height: 10px; background: #e5dcc2; border-radius: 5px; overflow: hidden; }
+  .timerbar > div { height: 100%; background: var(--good); width: 100%; }
+  .timerbar.low > div { background: var(--accent); }
+  .current { text-align: center; margin: 8px 0 4px; }
+  .current .word { font-size: 56px; font-weight: bold; letter-spacing: 6px; }
+  .current .prompt { font-size: 19px; margin-top: 4px; }
+  .current .prompt b { color: var(--accent); font-size: 26px; letter-spacing: 3px; }
+  .guessrow { display: flex; gap: 10px; margin: 16px 0 8px; }
+  .guessrow input { flex: 1; font-family: Georgia, serif; font-size: 24px; letter-spacing: 3px; text-transform: uppercase; padding: 10px 14px; border: 2px solid var(--ink); border-radius: 8px; background: var(--card); color: var(--ink); }
+  .guessrow input:focus { outline: 3px solid var(--gold); }
+  .feedback { min-height: 30px; font-size: 18px; text-align: center; margin: 6px 0 12px; }
+  .feedback.good { color: var(--good); }
+  .feedback.bad { color: var(--accent); }
+  .feedback .pts { font-weight: bold; }
+  .chainbox h3 { margin: 0 0 8px; font-size: 15px; letter-spacing: 2px; text-transform: uppercase; color: var(--ink-soft); }
+  .chain { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 5px 13px; font-size: 16px; letter-spacing: 1px; }
+  .chip:first-child { background: var(--accent-soft); border-color: var(--accent); font-weight: bold; }
+  .chip .cpts { color: var(--ink-soft); font-size: 13px; }
+  .over h1 { font-size: 44px; }
+  .finalscore { text-align: center; font-size: 22px; margin: 6px 0 18px; }
+  .finalscore b { font-size: 44px; color: var(--accent); }
+  .wordsplayed { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <span class="brand">ECHO <em>CHAIN</em></span>
+    <span class="best" id="bestline"></span>
+  </header>
+  <main id="screen"></main>
+  <p id="status" role="status" aria-live="polite"></p>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
